@@ -36,8 +36,8 @@ iceberg-lite/
 
 | 依赖 | 来源 | 路径 |
 |---|---|---|
-| libcurl | binarylibs | `/home/sjl/binarylibs/kernel/dependency/libcurl/comm` |
-| OpenSSL (libssl/libcrypto) | binarylibs | `/home/sjl/binarylibs/kernel/dependency/openssl/comm` |
+| libcurl | binarylibs | `~/binarylibs/kernel/dependency/libcurl/comm` |
+| OpenSSL (libssl/libcrypto) | binarylibs | `~/binarylibs/kernel/dependency/openssl/comm` |
 | libuuid | 系统 | `/usr/lib64`、`/usr/include` |
 | nlohmann/json | 本仓库自带 | `third_party/json.hpp` |
 
@@ -73,7 +73,7 @@ pip install "pyiceberg[s3fs]" pyarrow boto3
 ## 一、单独编译（生成静态库与 demo）
 
 ```bash
-cd /home/sjl/iceberg-lite
+cd ~/iceberg-lite
 mkdir -p build && cd build
 cmake ..
 make
@@ -120,19 +120,19 @@ export ICEBERG_S3_REGION="us-east-1"
 编译/运行依赖 binarylibs 的 GCC 10.3 工具链，`~/.bashrc` 中需有（详见 `~/plugin/BUILD_AND_DEBUG.md`）：
 
 ```bash
-export LD_LIBRARY_PATH=/home/sjl/binarylibs/buildtools/gcc10.3/gcc/lib64:\
-/home/sjl/binarylibs/buildtools/gcc10.3/isl/lib:\
-/home/sjl/binarylibs/buildtools/gcc10.3/mpc/lib:\
-/home/sjl/binarylibs/buildtools/gcc10.3/mpfr/lib:\
-/home/sjl/binarylibs/buildtools/gcc10.3/gmp/lib:$LD_LIBRARY_PATH
+export LD_LIBRARY_PATH=~/binarylibs/buildtools/gcc10.3/gcc/lib64:\
+~/binarylibs/buildtools/gcc10.3/isl/lib:\
+~/binarylibs/buildtools/gcc10.3/mpc/lib:\
+~/binarylibs/buildtools/gcc10.3/mpfr/lib:\
+~/binarylibs/buildtools/gcc10.3/gmp/lib:$LD_LIBRARY_PATH
 ```
 
 ### 步骤 1：编译 iceberg_lite 静态库
 
 ```bash
-cd /home/sjl/iceberg-lite
+cd ~/iceberg-lite
 mkdir -p build && cd build && cmake .. && make
-# 产物：/home/sjl/iceberg-lite/build/libiceberg_lite.a
+# 产物：~/iceberg-lite/build/libiceberg_lite.a
 ```
 
 ### 步骤 2：编译插件
@@ -140,8 +140,9 @@ mkdir -p build && cd build && cmake .. && make
 插件的 `~/plugin/Makefile` 已经通过两条变量接入本库：
 
 ```makefile
-ICEBERG_LITE_DIR = /home/sjl/iceberg-lite
-BINARYLIBS_DIR    = /home/sjl/binarylibs
+# 注意：Makefile 中 ~ 不展开，用 $(HOME) 取代家目录
+ICEBERG_LITE_DIR = $(HOME)/iceberg-lite
+BINARYLIBS_DIR    = $(HOME)/binarylibs
 
 # 头文件：iceberg_lite 公共头 + nlohmann/json
 PG_CPPFLAGS += -I$(ICEBERG_LITE_DIR)/include
@@ -161,7 +162,7 @@ SHLIB_LINK += -luuid
 编译插件：
 
 ```bash
-cd /home/sjl/plugin
+cd ~/plugin
 make clean && make && make install
 ```
 
@@ -185,9 +186,9 @@ ln -sf $GAUSSHOME/lib/postgresql/iceberg_delta.so \
 #!/bin/bash
 set -e
 # 1. 静态库
-( cd /home/sjl/iceberg-lite && rm -rf build && mkdir build && cmake -S . -B build && cmake --build build )
+( cd ~/iceberg-lite && rm -rf build && mkdir build && cmake -S . -B build && cmake --build build )
 # 2. 插件
-( cd /home/sjl/plugin && make clean && make && make install )
+( cd ~/plugin && make clean && make && make install )
 # 3. proc_srclib 软链
 mkdir -p "$GAUSSHOME/lib/postgresql/proc_srclib"
 ln -sf "$GAUSSHOME/lib/postgresql/iceberg_delta.so" \
