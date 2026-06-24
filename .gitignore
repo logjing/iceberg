@@ -1,0 +1,22 @@
+# 构建产物
+/build/
+
+# 编译期临时文件
+*.o
+*.so
+*.a
+
+# Python 桥接运行期临时脚本（含表路径，不含凭据）
+/_iceberg_lite_*.py
+
+# 本地 catalog 缓存
+/_iceberg_lite_catalog.db
+
+# 编辑器
+*.swp
+*~
+.vscode/
+.idea/
+
+# 系统文件
+.DS_Store
